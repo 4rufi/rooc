@@ -55,7 +55,10 @@ export default defineConfig(async ({ command }) => {
           d1_databases: d1
             ? [command === "serve"
                 ? { binding: d1, database_name: "site-creator-d1", database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID }
-                : { binding: d1 }]
+                : {
+                    binding: d1,
+                    ...(process.env.NIFLHEIM_D1_ID ? { database_id: process.env.NIFLHEIM_D1_ID } : {}),
+                  }]
             : [],
           ...(command === "serve"
             ? {

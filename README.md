@@ -1,6 +1,14 @@
-# vinext-starter
+# Niflheim · Ragnarok Origin Classic
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+Portal compartido para mantener integrantes y aspirantes, builds por personaje, equipo, actividades y recursos del gremio. Las fechas se guardan en UTC y se muestran en la zona horaria del visitante. Los eventos se pueden descargar en formato iCalendar.
+
+## Publicación en Cloudflare Workers
+
+- El Worker usa el binding D1 `DB`. Para conservar el inventario, selecciona la base que ya está vinculada a `rooc`. Configura su UUID en la variable **de compilación** `NIFLHEIM_D1_ID`. En el primer despliegue de una instalación nueva se puede omitir el UUID para que Wrangler aprovisione D1. Después copia el UUID de esa base a la variable de compilación.
+- Usa `npm run build` para generar el Worker y copiar las migraciones junto a su configuración. Con el UUID configurado, el comando de despliegue de producción es `npm run db:migrate && npx wrangler deploy --name rooc --config dist/server/wrangler.json`. Wrangler registra las migraciones aplicadas.
+- Si ya creaste manualmente la tabla `equipment` con el SQL de la primera versión y no hay historial de migraciones de Wrangler, comprueba que coincide con `drizzle/0000_equipment.sql` antes de registrar esa migración como aplicada. Conserva esa tabla y sus datos.
+- Configura un secreto **de ejecución** `GUILD_ADMIN_KEY` en el Worker. La consulta es pública. Quienes conocen la clave pueden crear, editar y eliminar registros desde **Acceso de gestión**. El navegador mantiene la clave en memoria hasta cerrar la gestión o recargar. Guarda solo información del juego en los registros.
+- En desarrollo local por loopback se habilita la edición sin clave cuando no se configuró el secreto.
 
 ## Prerequisites
 
