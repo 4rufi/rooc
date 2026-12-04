@@ -8,3 +8,11 @@ export const guildEntries = sqliteTable('guild_entries', {
   section: text('section').notNull(),
   details: text('details', { mode: 'json' }).$type<Record<string, string>>().notNull()
 });
+
+export const discordSessions = sqliteTable('discord_sessions', {
+  id: text('id').primaryKey(),
+  guildId: text('guild_id').notNull(),
+  accessToken: text('access_token').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  checkedAt: integer('checked_at').notNull()
+});

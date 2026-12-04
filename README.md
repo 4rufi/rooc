@@ -7,8 +7,15 @@ Portal compartido para mantener integrantes y aspirantes, builds por personaje, 
 - El Worker usa el binding D1 `DB`. Para conservar el inventario, selecciona la base que ya está vinculada a `rooc`. Configura su UUID en la variable **de compilación** `NIFLHEIM_D1_ID`. En el primer despliegue de una instalación nueva se puede omitir el UUID para que Wrangler aprovisione D1. Después copia el UUID de esa base a la variable de compilación.
 - Usa `npm run build` para generar el Worker y copiar las migraciones junto a su configuración. Con el UUID configurado, el comando de despliegue de producción es `npm run db:migrate && npx wrangler deploy --name rooc --config dist/server/wrangler.json`. Wrangler registra las migraciones aplicadas.
 - Si ya creaste manualmente la tabla `equipment` con el SQL de la primera versión y no hay historial de migraciones de Wrangler, comprueba que coincide con `drizzle/0000_equipment.sql` antes de registrar esa migración como aplicada. Conserva esa tabla y sus datos.
-- Configura un secreto **de ejecución** `GUILD_ADMIN_KEY` en el Worker. La consulta es pública. Quienes conocen la clave pueden crear, editar y eliminar registros desde **Acceso de gestión**. El navegador mantiene la clave en memoria hasta cerrar la gestión o recargar. Guarda solo información del juego en los registros.
+- Configura un secreto **de ejecución** `GUILD_ADMIN_KEY` en el Worker. La consulta requiere una sesión de Discord del gremio. Los miembros que conocen la clave pueden crear, editar y eliminar registros desde **Acceso de gestión**. El navegador mantiene la clave en memoria hasta cerrar la gestión o recargar. Guarda solo información del juego en los registros.
 - En desarrollo local por loopback se habilita la edición sin clave cuando no se configuró el secreto.
+
+## Acceso con Discord
+
+1. Crea una aplicación en el [portal de desarrolladores de Discord](https://discord.com/developers/applications). En **OAuth2 → Redirects**, registra la dirección HTTPS del portal seguida de `/auth/discord/callback`. Para la URL de producción actual es `https://rooc.petregistry.workers.dev/auth/discord/callback`. Usa ese mismo dominio para iniciar sesión.
+2. En el Worker, abre **Settings → Variables and Secrets**. Añade las variables de ejecución `DISCORD_CLIENT_ID` (Application ID de la aplicación) y `DISCORD_GUILD_ID` (ID numérico del servidor de Niflheim). Para copiar el segundo, habilita el modo desarrollador en Discord y abre el menú del servidor. Guarda `DISCORD_CLIENT_SECRET` como secreto de ejecución. Para el desarrollo local, configura estos valores en un archivo ignorado `.dev.vars` y registra el callback local correspondiente.
+3. Aplica las migraciones del proyecto durante el despliegue. La migración `0002_discord_sessions.sql` guarda sesiones en D1. Cada visitante autoriza la consulta de su membresía con el permiso `guilds.members.read`. Las sesiones duran hasta ocho horas y el Worker vuelve a consultar la membresía tras cinco minutos en la siguiente solicitud protegida.
+4. Verifica el acceso con un miembro y con una cuenta ajena al servidor. Si Cloudflare Access también protege la URL, coordina la retirada de esa pantalla una vez esté desplegada la protección de Discord.
 
 ## Prerequisites
 

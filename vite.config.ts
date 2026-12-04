@@ -52,6 +52,7 @@ export default defineConfig(async ({ command }) => {
         inspectorPort: false,
         config: {
           ...localBindingConfig,
+          keep_vars: true,
           d1_databases: d1
             ? [command === "serve"
                 ? { binding: d1, database_name: "site-creator-d1", database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID }

@@ -32,6 +32,7 @@ function Dialog({title, close, children}: {title:string; close:()=>void; childre
 type GuildResponse = {manage:boolean; entries:{section:Group; id:number; details:Values}[]};
 async function api<T = {ok:boolean}>(path: string, key: string, options: RequestInit = {}) {
   const res = await fetch('/api/' + path, {...options, cache:'no-store', headers:{ 'Content-Type':'application/json', ...(key && {Authorization:'Bearer '+key}) }});
+  if (res.status === 401) window.location.replace('/');
   const data = await res.json();
   if (!res.ok) throw Error((data as {error?:string})?.error || 'La operación falló.');
   return data as T;
@@ -116,7 +117,7 @@ export default function Home() {
       })}</nav>
     </aside>
     <main><header><span><Snowflake size={17}/> Niflheim <b>/</b> {title}</span>
-      <button className="quiet" onClick={()=>{if(manage && key){setManage(false);setKey('');}else if(!manage){setUnlock(true);setFormError('');}}} disabled={manage && !key}><KeyRound size={16}/>{manage?(key?'Cerrar gestión':'Gestión local'):'Acceso de gestión'}</button></header>
+      <button className="quiet" onClick={()=>{if(manage && key){setManage(false);setKey('');}else if(!manage){setUnlock(true);setFormError('');}}} disabled={manage && !key}><KeyRound size={16}/>{manage?(key?'Cerrar gestión':'Gestión local'):'Acceso de gestión'}</button><form action="/auth/logout" method="post" style={{margin:0}}><button className="quiet">Cerrar sesión</button></form></header>
     <div className="content">{view==='home'?<>
       <section className="hero"><p>Ragnarok Origin Classic</p><h1>Niflheim</h1><div>Cuartel del gremio</div></section>
       <div className="heading"><h2>Estado del gremio</h2></div>
